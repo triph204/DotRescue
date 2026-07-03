@@ -2,20 +2,22 @@
 
 public class Obs : MonoBehaviour
 {
-    [SerializeField] private float _initialRotateSpeed = 50f;    // tốc độ ban đầu
-    [SerializeField] private float _speedIncrement = 10f;        // tăng mỗi lần
-    [SerializeField] private float _incrementInterval = 5f;      // 5 giây tăng 1 lần
+    [SerializeField] private float _initialRotateSpeed = 50f;
+    [SerializeField] private float _speedIncrement = 10f;
+    [SerializeField] private float _incrementInterval = 5f;
     [SerializeField] private float _minRotateTime = 1f;
     [SerializeField] private float _maxRotateTime = 3f;
-    [SerializeField] private float _initialDirectionChance = 0.2f; // 20% cơ hội đổi hướng ban đầu
-    [SerializeField] private float _maxDirectionChance = 0.8f;     // tối đa 80%
-    [SerializeField] private float _directionChanceIncrement = 0.1f; // tăng 10% mỗi lần
+    [SerializeField] private float _initialDirectionChance = 0.2f;
+    [SerializeField] private float _maxDirectionChance = 0.8f;
+    [SerializeField] private float _directionChanceIncrement = 0.1f;
 
     private float currentRotateSpeed;
     private float rotateTime;
     private float currentRotateTime = 0f;
     private float timer = 0f;
     private float currentDirectionChance;
+
+    public float CurrentRotateSpeed => currentRotateSpeed;
 
     private void Awake()
     {
@@ -30,15 +32,13 @@ public class Obs : MonoBehaviour
         currentRotateTime += Time.deltaTime;
         timer += Time.deltaTime;
 
-        // đổi thời gian ngẫu nhiên
         if (currentRotateTime >= rotateTime)
         {
             currentRotateTime = 0f;
             SetNewRotationTime();
-            RandomizeDirection(); // có % chance đổi chiều
+            RandomizeDirection();
         }
 
-        // tăng tốc mỗi _incrementInterval giây
         if (timer >= _incrementInterval)
         {
             timer = 0f;
@@ -47,14 +47,15 @@ public class Obs : MonoBehaviour
             else
                 currentRotateSpeed -= _speedIncrement;
 
-            // tăng khả năng đổi chiều (không vượt quá max)
             currentDirectionChance = Mathf.Min(currentDirectionChance + _directionChanceIncrement, _maxDirectionChance);
         }
     }
 
     private void FixedUpdate()
     {
-        transform.Rotate(0, 0, currentRotateSpeed * Time.fixedDeltaTime);
+        // Xoay quanh CHA (pivot) chứ không xoay chính mình
+        // -> tự nhiên tạo ra chuyển động vòng tròn quanh tâm cố định
+        transform.parent.Rotate(0, 0, currentRotateSpeed * Time.fixedDeltaTime);
     }
 
     private void SetNewRotationTime()
@@ -64,7 +65,6 @@ public class Obs : MonoBehaviour
 
     private void RandomizeDirection()
     {
-        // random đảo chiều theo % chance hiện tại
         if (Random.value < currentDirectionChance)
             currentRotateSpeed *= -1f;
     }

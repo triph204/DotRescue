@@ -46,8 +46,5 @@ public class MenuManager : MonoBehaviour
             yield return null;
         }
     }
-    public void SwitchScene(string sceneName)
-    {
-        SceneManager.LoadScene(sceneName);
-    }
+
 }
