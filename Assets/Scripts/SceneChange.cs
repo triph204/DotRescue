@@ -5,6 +5,21 @@ public class SceneChange : MonoBehaviour
 {
        public void SwitchScene(string sceneName)
     {
-        SceneManager.LoadScene(sceneName);
+        Time.timeScale = 1f;
+
+        if (Transition.instance != null)
+            Transition.instance.PlayTransition(sceneName);
+        else
+            SceneManager.LoadScene(sceneName); // fallback nếu chưa có Transition trong Scene
+    }
+    public void ReloadCurrentScene()
+    {
+        Time.timeScale = 1f;
+        string currentScene = SceneManager.GetActiveScene().name;
+
+        if (Transition.instance != null)
+            Transition.instance.PlayTransition(currentScene);
+        else
+            SceneManager.LoadScene(currentScene);
     }
 }
